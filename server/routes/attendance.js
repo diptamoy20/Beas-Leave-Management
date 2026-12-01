@@ -613,7 +613,6 @@ router.get('/waive-off/all', auth, isManager, async (req, res) => {
         w.*,
         e.name AS employee_name,
         e.designation AS employee_designation,
-        e.department AS employee_department,
         req_by.name AS requester_name,
         rev.name AS reviewer_name
       FROM attendance_waive_off_requests w

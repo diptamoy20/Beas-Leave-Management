@@ -1060,3 +1060,68 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Compact My Leaves page & table layout so all columns fit cleanly on screen */
+.elh-my-leaves-page {
+  padding: 4px 0 24px;
+}
+
+.elh-my-leaves-page .elh-page-header {
+  margin-bottom: 16px;
+}
+
+.elh-my-leaves-page .elh-toolbar-card {
+  padding: 10px 16px;
+  margin-bottom: 16px !important;
+}
+
+.elh-my-leaves-table .rdt_TableWrapper {
+  overflow-x: auto !important;
+}
+
+.elh-my-leaves-table .rdt_TableHeadRow {
+  min-height: 44px !important;
+}
+
+.elh-my-leaves-table .rdt_TableRow {
+  min-height: 48px !important;
+}
+
+.elh-my-leaves-table .rdt_TableCol {
+  font-size: 0.72rem !important;
+  letter-spacing: 0.04em !important;
+  padding: 10px 8px !important;
+}
+
+.elh-my-leaves-table .rdt_TableCell {
+  font-size: 0.82rem !important;
+  padding: 8px 8px !important;
+}
+
+.elh-my-leaves-table .rdt_TableCol:first-child,
+.elh-my-leaves-table .rdt_TableCell:first-child {
+  padding-left: 16px !important;
+}
+
+.elh-my-leaves-table .elh-status-badge {
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  gap: 5px;
+}
+
+.elh-my-leaves-table .elh-table-action-btn {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  border-radius: 8px;
+  gap: 4px;
+}
+
+.elh-my-leaves-reason {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+}

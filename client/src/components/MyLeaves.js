@@ -109,25 +109,31 @@ const MyLeaves = () => {
     return sDate < todayStr;
   };
 
+  const isCreditRow = (row) =>
+    row.type === 'CREDIT' || row.leave_type === 'Compensatory Off' || row.duration === 'Compensatory Off';
+
   const columns = [
     {
       name: 'Leave Type',
       sortable: true,
-      width: '170px',
+      minWidth: '120px',
+      grow: 1.2,
+      wrap: true,
       selector: (row) => row.leave_type,
       cell: (row) => (
-        <div className="d-flex align-items-center gap-2">
-          <FiCalendar className="text-muted" size={14} />
-          <strong>{row.leave_type || 'Leave'}</strong>
+        <div className="d-flex align-items-center gap-1">
+          <FiCalendar className="text-muted flex-shrink-0" size={13} />
+          <strong style={{ lineHeight: 1.3 }}>{row.leave_type || 'Leave'}</strong>
         </div>
       ),
     },
     {
       name: 'Type',
       sortable: true,
-      width: '120px',
+      width: '90px',
+      selector: (row) => (isCreditRow(row) ? 'CREDIT' : 'DEBIT'),
       cell: (row) => {
-        const isCredit = row.type === 'CREDIT' || row.leave_type === 'Compensatory Off' || row.duration === 'Compensatory Off';
+        const isCredit = isCreditRow(row);
         return isCredit ? (
           <span
             className="badge d-inline-flex align-items-center gap-1 px-2 py-1"
@@ -136,12 +142,12 @@ const MyLeaves = () => {
               color: '#198754',
               border: '1px solid rgba(33, 154, 107, 0.25)',
               fontWeight: 700,
-              fontSize: '0.74rem',
+              fontSize: '0.68rem',
               borderRadius: '999px'
             }}
             title="CREDIT: Days credited to your balance"
           >
-            <FiArrowUpRight size={12} /> CREDIT
+            <FiArrowUpRight size={11} /> CREDIT
           </span>
         ) : (
           <span
@@ -151,12 +157,12 @@ const MyLeaves = () => {
               color: '#dc3545',
               border: '1px solid rgba(204, 90, 63, 0.25)',
               fontWeight: 700,
-              fontSize: '0.74rem',
+              fontSize: '0.68rem',
               borderRadius: '999px'
             }}
             title="DEBIT: Days deducted from your balance"
           >
-            <FiArrowDownLeft size={12} /> DEBIT
+            <FiArrowDownLeft size={11} /> DEBIT
           </span>
         );
       },
@@ -164,35 +170,49 @@ const MyLeaves = () => {
     {
       name: 'Date Period',
       sortable: true,
-      width: '230px',
-      cell: (row) => (
-        <div>
-          <span>
-            {formatDate(row.start_date)}
-            {row.end_date && row.end_date !== row.start_date ? ` → ${formatDate(row.end_date)}` : ''}
-          </span>
-          {Boolean(row.is_modified_on_approval) && (
-            <div className="text-warning small" style={{ fontSize: '0.72rem' }}>
-              Originally: {formatDate(row.original_start_date)} → {formatDate(row.original_end_date)}
-            </div>
-          )}
-        </div>
-      ),
+      width: '118px',
+      selector: (row) => row.start_date,
+      cell: (row) => {
+        const startLabel = formatDate(row.start_date);
+        const endLabel = formatDate(row.end_date);
+        const hasEndDate = Boolean(row.end_date && endLabel !== startLabel);
+        const origStartLabel = formatDate(row.original_start_date);
+        const origEndLabel = formatDate(row.original_end_date);
+        const hasOrigEndDate = Boolean(row.original_end_date && origEndLabel !== origStartLabel);
+
+        return (
+          <div style={{ lineHeight: 1.3 }}>
+            <div className="text-nowrap">{startLabel}</div>
+            {hasEndDate && (
+              <div className="text-muted text-nowrap" style={{ fontSize: '0.76rem' }}>
+                → {endLabel}
+              </div>
+            )}
+            {Boolean(row.is_modified_on_approval) && (
+              <div className="text-warning small mt-1" style={{ fontSize: '0.68rem', lineHeight: 1.2 }}>
+                <div>Orig: {origStartLabel}</div>
+                {hasOrigEndDate && <div>→ {origEndLabel}</div>}
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       name: 'Duration',
       selector: (row) => row.no_of_days,
       sortable: true,
-      width: '130px',
+      width: '88px',
+      wrap: true,
       cell: (row) => (
         <div>
-          <span className="fw-semibold text-primary">
+          <span className="fw-semibold text-primary text-nowrap">
             {row.no_of_days} Day{Number(row.no_of_days) !== 1 ? 's' : ''}
           </span>
           {Boolean(row.is_modified_on_approval) && (
             <div>
-              <Badge bg="warning" text="dark" style={{ fontSize: '0.68rem' }} title={row.approval_edit_reason}>
-                Modified by Approver
+              <Badge bg="warning" text="dark" style={{ fontSize: '0.64rem' }} title={row.approval_edit_reason}>
+                Modified
               </Badge>
             </div>
           )}
@@ -203,9 +223,11 @@ const MyLeaves = () => {
       name: 'Reason',
       selector: (row) => row.reason,
       sortable: true,
-      grow: 2,
+      minWidth: '110px',
+      grow: 1.6,
+      wrap: true,
       cell: (row) => (
-        <span className="text-muted text-truncate d-inline-block" style={{ maxWidth: '240px' }} title={row.reason}>
+        <span className="text-muted elh-my-leaves-reason" title={row.reason}>
           {row.reason || '—'}
         </span>
       ),
@@ -214,12 +236,13 @@ const MyLeaves = () => {
       name: 'Status',
       selector: (row) => row.status,
       sortable: true,
-      width: '140px',
+      width: '112px',
+      wrap: true,
       cell: (row) => (
         <div>
           {getStatusBadge(row.status)}
           {row.cancellation_reason && (
-            <div className="text-muted small" style={{ fontSize: '0.7rem' }} title={row.cancellation_reason}>
+            <div className="text-muted small mt-1" style={{ fontSize: '0.68rem', lineHeight: 1.2 }} title={row.cancellation_reason}>
               Note: {row.cancellation_reason}
             </div>
           )}
@@ -230,25 +253,25 @@ const MyLeaves = () => {
       name: 'Applied On',
       selector: (row) => row.created_at,
       sortable: true,
-      width: '130px',
-      cell: (row) => <span className="text-muted small">{formatDate(row.created_at)}</span>,
+      width: '100px',
+      cell: (row) => <span className="text-muted small text-nowrap">{formatDate(row.created_at)}</span>,
     },
     {
       name: 'Actions',
-      width: '180px',
-      right: true,
+      width: '104px',
+      center: true,
       cell: (row) => (
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex flex-column align-items-stretch gap-1" style={{ minWidth: '76px' }}>
           <button
             type="button"
-            className="elh-table-action-btn"
+            className="elh-table-action-btn justify-content-center"
             onClick={(e) => {
               e.stopPropagation();
               navigate(`/leave-details/${row.id}`);
             }}
             title="View leave application details"
           >
-            <FiEye size={13} />
+            <FiEye size={12} />
             <span>Details</span>
           </button>
 
@@ -256,22 +279,22 @@ const MyLeaves = () => {
             <Button
               size="sm"
               variant="outline-danger"
-              style={{ borderRadius: '8px', padding: '3px 8px', fontSize: '0.75rem', fontWeight: '600' }}
+              style={{ borderRadius: '8px', padding: '2px 8px', fontSize: '0.72rem', fontWeight: '600' }}
               onClick={(e) => {
                 e.stopPropagation();
                 openCancelModal(row);
               }}
               title="Cancel this leave request"
             >
-              <FiX size={12} className="me-1" />
+              <FiX size={11} className="me-1" />
               Cancel
             </Button>
           )}
 
           {row.status === 'Approved' && isPastApproved(row) && (
             <span
-              className="badge bg-light text-muted border py-1 px-2"
-              style={{ fontSize: '0.72rem' }}
+              className="badge bg-light text-muted border py-1 px-2 text-center"
+              style={{ fontSize: '0.68rem' }}
               title="Leave date has passed. Past approved leaves cannot be changed or cancelled."
             >
               Completed
@@ -283,7 +306,7 @@ const MyLeaves = () => {
   ];
 
   return (
-    <div className="elh-wrapper">
+    <div className="elh-wrapper elh-my-leaves-page">
       {/* Page Header */}
       <div className="elh-page-header">
         <div className="elh-header-title-area">
@@ -322,7 +345,7 @@ const MyLeaves = () => {
 
       {/* Toolbar / Search */}
       <div className="elh-toolbar-card mb-4">
-        <div className="elh-search-input-wrap">
+        <div className="d-flex flex-row elh-search-input-wrap align-items-center gap-2">
           <FiSearch className="elh-search-icon" size={17} />
           <Form.Control
             type="text"
@@ -340,7 +363,7 @@ const MyLeaves = () => {
       </div>
 
       {/* Table Container */}
-      <div className="elh-table-card">
+      <div className="elh-table-card elh-my-leaves-table">
         <DataTable
           columns={columns}
           data={leaves || []}

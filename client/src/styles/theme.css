@@ -69,6 +69,7 @@ body.dark-mode {
 
 .main-content {
   flex: 1;
+  min-width: 0;
   margin-left: var(--sidebar-width);
   transition: margin-left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
