@@ -2,24 +2,64 @@ name: Deploy to Server
 
 on:
   push:
-    branches: [ main ] # Change to master if your default branch is named master
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-beas-leave-management
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
+    timeout-minutes: 15
     steps:
-      - name: SSH into server and update code
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.HOST }}
-          port: ${{ secrets.PORT }}
-          username: ${{ secrets.USERNAME }}
-          password: ${{ secrets.PASSWORD }}
-          timeout: 60s
-          command_timeout: 10m
-          script: |
-            cd /root/Beas-Leave-Management
-            git pull origin main
-            npm install
-            npm run build
-            pm2 restart all
+      - name: Deploy Beas Leave Management safely
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+
+          APP_DIR="/root/Beas-Leave-Management"
+          APP_NAME="beas-backend"
+
+          if [ ! -d "$APP_DIR/.git" ]; then
+            echo "Error: $APP_DIR is not a git repository."
+            exit 1
+          fi
+
+          cd "$APP_DIR"
+
+          # Keep server .env untouched; only reset lockfile drift if npm modified it previously
+          git checkout -- package-lock.json client/package-lock.json 2>/dev/null || true
+
+          echo "Pulling latest main branch..."
+          git fetch origin main
+          git pull --ff-only origin main
+
+          echo "Installing dependencies..."
+          npm install --no-audit --no-fund
+
+          echo "Building React client (with memory cap & no sourcemaps to protect server RAM/disk)..."
+          GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=1024" npm run build --workspace=client
+
+          if [ ! -s "$APP_DIR/client/build/index.html" ]; then
+            echo "Error: client/build/index.html missing or empty after build."
+            exit 1
+          fi
+
+          echo "Restarting ONLY $APP_NAME (other PM2 apps remain untouched)..."
+          if pm2 describe "$APP_NAME" >/dev/null 2>&1; then
+            pm2 restart "$APP_NAME" --update-env
+          else
+            pm2 start server/index.js --name "$APP_NAME" --cwd "$APP_DIR"
+          fi
+          pm2 save
+
+          sleep 3
+          pm2 status "$APP_NAME"
+
+          APP_PORT=$(grep -E '^PORT=' .env 2>/dev/null | tail -n 1 | cut -d'=' -f2- | tr -d '\r' || true)
+          APP_PORT="${APP_PORT:-5000}"
+          curl -fsS -I "http://localhost:${APP_PORT}" >/dev/null
+          echo "Deployment verified on port ${APP_PORT}."

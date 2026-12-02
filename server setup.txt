@@ -1,0 +1,19 @@
+Check if the app is already running (PM2, systemd, or Nginx/Apache):
+
+bash
+pm2 list
+ps aux | grep node
+ss -tulpn | grep -E '3000|5000|5001|80|443'
+
+Check if this server folder is connected to GitHub and check .env:
+
+bash
+git remote -v
+git branch -a
+git status
+ls -la .env
+
+Check MySQL & Biometric Device reachability from this server:
+
+bash
+cat .env | grep -E 'PORT|DB_HOST|DB_PORT|NODE_ENV|ATTENDANCE'
