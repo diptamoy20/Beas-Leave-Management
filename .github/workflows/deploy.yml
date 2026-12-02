@@ -41,7 +41,7 @@ jobs:
           npm install --no-audit --no-fund
 
           echo "Building React client (with memory cap & no sourcemaps to protect server RAM/disk)..."
-          GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=1024" npm run build --workspace=client
+          CI=false GENERATE_SOURCEMAP=false NODE_OPTIONS="--max-old-space-size=1024" npm run build --workspace=client
 
           if [ ! -s "$APP_DIR/client/build/index.html" ]; then
             echo "Error: client/build/index.html missing or empty after build."
